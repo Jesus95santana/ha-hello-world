@@ -10,6 +10,9 @@ services are needed.
 | On | Hello World |
 | Off | Goodbye World |
 
+[Follow one click from the dashboard to the Python code](docs/learning-guide.md)
+and try a small change in a lab.
+
 ## Try it locally
 
 1. Copy `custom_components/hello_world` into your Home Assistant configuration
