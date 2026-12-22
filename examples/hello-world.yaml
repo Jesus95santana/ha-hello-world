@@ -1,0 +1,16 @@
+views:
+  - title: Hello World
+    path: greeting
+    cards:
+      - type: tile
+        entity: switch.hello_world
+        name: Hello World
+        state_content: greeting
+        color: teal
+        tap_action:
+          action: toggle
+        icon_tap_action:
+          action: toggle
+        features_position: inline
+        features:
+          - type: toggle

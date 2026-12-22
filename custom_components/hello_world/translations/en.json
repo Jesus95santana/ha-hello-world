@@ -1,0 +1,23 @@
+{
+  "title": "Hello World",
+  "config": {
+    "step": {
+      "user": {
+        "title": "Set up Hello World",
+        "description": "Add a virtual switch and a sensor that display Hello World or Goodbye World. No hardware or account required."
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "greeting": {
+        "name": "Hello World"
+      }
+    },
+    "switch": {
+      "greeting": {
+        "name": "Hello World"
+      }
+    }
+  }
+}

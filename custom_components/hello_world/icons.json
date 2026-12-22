@@ -1,0 +1,17 @@
+{
+  "entity": {
+    "sensor": {
+      "greeting": {
+        "default": "mdi:hand-wave-outline"
+      }
+    },
+    "switch": {
+      "greeting": {
+        "default": "mdi:hand-wave-outline",
+        "state": {
+          "on": "mdi:hand-wave"
+        }
+      }
+    }
+  }
+}
