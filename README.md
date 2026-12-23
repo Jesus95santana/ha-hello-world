@@ -10,7 +10,76 @@ services are needed.
 | On | Hello World |
 | Off | Goodbye World |
 
-## Try it locally
+## Start with Docker Compose
+
+Install Docker with Compose v2 or newer. From a fresh clone, run these commands
+in the repository root. Each developer gets a separate Home Assistant 2026.12.3
+instance with its own account and data.
+
+```sh
+# Create a private folder for Home Assistant and copy the settings template.
+mkdir -m 700 config
+cp .env.example .env
+```
+
+Review `.env` before starting. Compose requires nonempty values for `HA_PORT`,
+`TZ` and `HA_USER`. If you already have a local `.env`, keep it and add any
+missing settings from `.env.example`.
+
+On Linux with standard Docker, run `id -u` to find your user ID and `id -g`
+to find your group ID. Set `HA_USER` to those numbers separated by a colon,
+for example `1000:1000`. With rootless Docker, use `0:0` to write files as
+the user running Docker.
+
+```sh
+# Validate the settings, then download and start Home Assistant.
+docker compose config --quiet
+docker compose up -d
+```
+
+Open [Home Assistant](http://127.0.0.1:8123) once startup finishes. If the port
+is busy, set `HA_PORT=8124` in `.env`, run `docker compose up -d` again and use
+port 8124 in the URL. Set `TZ` to your local time zone.
+
+1. Create a local test account in the browser. Keep passwords out of `.env`.
+2. Go to **Settings → Devices & services → Add integration**, select
+   **Hello World** and confirm. Compose already mounts the integration.
+3. Under **Entities**, toggle `switch.hello_world` and check that
+   `sensor.hello_world` matches the table above.
+4. In `custom_components/hello_world/__init__.py`, change the on greeting in
+   `greeting()`. Restart the service below and check the sensor again. Undo
+   the edit and restart once more to restore the original text.
+
+```sh
+# Reload Python changes from your checkout.
+docker compose restart homeassistant
+
+# Inspect startup errors. If an edit broke setup, undo it and restart again.
+docker compose logs --tail 100 homeassistant
+
+# Stop the lab and keep your account, settings and switch state for next time.
+docker compose down
+```
+
+Run `docker compose up -d` to resume. Each checkout has its own local data.
+An empty `config/` starts a new lab, even if an older Docker volume still exists.
+
+| In your checkout | Inside Home Assistant | Purpose |
+| --- | --- | --- |
+| `config/` | `/config` | Private settings, accounts, history and logs. Git ignores this folder. |
+| `custom_components/hello_world/` | `/config/custom_components/hello_world` | Tracked Python source, mounted read-only. |
+
+Open `config/configuration.yaml` or `config/home-assistant.log` to investigate
+the lab. Keep secrets, logs and `.storage/` private. Back up `config/` before
+deleting or cleaning your checkout. Even `docker compose down --volumes`
+leaves this bind mount on disk, but `git clean -fdx` can delete it.
+
+To start fresh, stop the lab with `docker compose down`, move `config/` to a
+private backup outside the checkout and create a new folder with
+`mkdir -m 700 config`. Use a separate instance without the mounted integration
+for Marketplace installation tests.
+
+## Install manually in an existing test instance
 
 1. Copy `custom_components/hello_world` into your Home Assistant configuration
    directory under `custom_components/`. Restart Home Assistant Core.
@@ -67,7 +136,7 @@ duplicate prevention, state restoration on reload and removal.
 
 The repository is structured as one integration. The root `hacs.json` is
 Marketplace metadata. All runtime files live in `custom_components/hello_world/`.
-Keep personal configuration, backups and credentials outside the repository.
+Keep personal configuration, backups and credentials out of Git.
 
 After a public release is available, use **Settings → Marketplace → Add from link**
 and enter the public repository URL. Install the integration and finish setup

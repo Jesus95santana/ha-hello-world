@@ -1,0 +1,23 @@
+services:
+  homeassistant:
+    image: ghcr.io/home-assistant/home-assistant:2026.12.3
+
+    # Run as your local Linux user to avoid file permission issues
+    user: "${HA_USER:?}"
+
+    # Give Home Assistant time to save its data before shutting down
+    stop_grace_period: 1m
+
+    environment:
+      TZ: ${TZ:?}
+
+    # Make Home Assistant accessible only on this computer
+    ports:
+      - "127.0.0.1:${HA_PORT:?}:8123"
+
+    volumes:
+      # Store Home Assistant configuration and data locally
+      - ./config:/config:Z
+
+      # Load our Python integration directly from the repository
+      - ./custom_components/hello_world:/config/custom_components/hello_world:ro,Z
