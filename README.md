@@ -12,13 +12,21 @@ services are needed.
 
 ## Start with Docker Compose
 
+**Already using the `ha_config` volume?** [Copy your existing data](#move-an-existing-docker-lab)
+before starting the updated Compose file. An empty `config/` starts a new lab.
+
 Install Docker with Compose v2 or newer. From a fresh clone, run these commands
 in the repository root. Each developer gets a separate Home Assistant 2026.12.3
 instance with its own account and data.
 
 ```sh
-# Optional. Copy the defaults to change HA_PORT or TZ on this computer.
+# Create a private folder for Home Assistant and copy the local defaults.
+mkdir -m 700 config
 cp .env.example .env
+
+# Optional on Linux with standard Docker. Make new files editable by your user.
+# Skip this line with rootless Docker or Docker Desktop.
+echo "HA_USER=$(id -u):$(id -g)" >> .env
 
 # Validate the settings, then download and start Home Assistant.
 docker compose config --quiet
@@ -49,14 +57,45 @@ docker compose logs --tail 100 homeassistant
 docker compose down
 ```
 
-Run `docker compose up -d` to resume. The `ha_config` volume stores private
-Home Assistant data outside Git. The container can read the integration source
-but cannot write to it. Keep local settings, logs and backups private.
+Run `docker compose up -d` to resume. Each checkout has its own local data.
 
-**Reset only a disposable lab.** After checking the project with
-`docker compose ps -a`, `docker compose down --volumes` permanently deletes
-that project's Home Assistant data. For Marketplace installation tests, use
-a separate clean instance without the mounted integration.
+| In your checkout | Inside Home Assistant | Purpose |
+| --- | --- | --- |
+| `config/` | `/config` | Private settings, accounts, history and logs. Git ignores this folder. |
+| `custom_components/hello_world/` | `/config/custom_components/hello_world` | Tracked Python source, mounted read-only. |
+
+Open `config/configuration.yaml` or `config/home-assistant.log` to investigate
+the lab. Keep secrets, logs and `.storage/` private. Back up `config/` before
+deleting or cleaning your checkout. Even `docker compose down --volumes`
+leaves this bind mount on disk, but `git clean -fdx` can delete it.
+
+To start fresh, stop the lab with `docker compose down`, move `config/` to a
+private backup outside the checkout and create a new folder with
+`mkdir -m 700 config`. Use a separate instance without the mounted integration
+for Marketplace installation tests.
+
+### Move an existing Docker lab
+
+After pulling the update, let Home Assistant finish starting if it is running.
+Run these commands once on each computer that used the previous Compose file.
+Keep your existing `.env`.
+
+```sh
+# Stop Home Assistant and copy the old volume, including hidden files.
+./scripts/migrate-config.sh
+
+# Optional on Linux with standard Docker. Skip with rootless Docker or Docker Desktop.
+echo "HA_USER=$(id -u):$(id -g)" >> .env
+
+# Start with the copied data.
+docker compose up -d
+```
+
+The script reads `ha-hello-world_ha_config` and refuses to overwrite `config/`.
+If you used a different project name, find the volume with `docker volume ls`
+and pass its name to the script as the first argument. If you already started
+a fresh lab, stop it and move its `config/` to a private backup first.
+Check your account and switch state before retiring the original volume.
 
 ## Install manually in an existing test instance
 
@@ -115,7 +154,7 @@ duplicate prevention, state restoration on reload and removal.
 
 The repository is structured as one integration. The root `hacs.json` is
 Marketplace metadata. All runtime files live in `custom_components/hello_world/`.
-Keep personal configuration, backups and credentials outside the repository.
+Keep personal configuration, backups and credentials out of Git.
 
 After a public release is available, use **Settings → Marketplace → Add from link**
 and enter the public repository URL. Install the integration and finish setup

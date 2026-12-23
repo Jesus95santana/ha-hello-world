@@ -1,18 +1,18 @@
 services:
   homeassistant:
     image: ghcr.io/home-assistant/home-assistant:2026.12.3
+    user: "${HA_USER:-0:0}"
+    stop_grace_period: 1m
     environment:
       TZ: "${TZ:-America/New_York}"
     ports:
       - "127.0.0.1:${HA_PORT:-8123}:8123"
     volumes:
-      - ha_config:/config
+      - ./config:/config:Z
       - type: bind
         source: ./custom_components/hello_world
         target: /config/custom_components/hello_world
         read_only: true
         bind:
           create_host_path: false
-
-volumes:
-  ha_config:
+          selinux: Z
