@@ -12,9 +12,6 @@ services are needed.
 
 ## Start with Docker Compose
 
-**Already using the `ha_config` volume?** [Copy your existing data](#move-an-existing-docker-lab)
-before starting the updated Compose file. An empty `config/` starts a new lab.
-
 Install Docker with Compose v2 or newer. From a fresh clone, run these commands
 in the repository root. Each developer gets a separate Home Assistant 2026.12.3
 instance with its own account and data.
@@ -58,6 +55,7 @@ docker compose down
 ```
 
 Run `docker compose up -d` to resume. Each checkout has its own local data.
+An empty `config/` starts a new lab, even if an older Docker volume still exists.
 
 | In your checkout | Inside Home Assistant | Purpose |
 | --- | --- | --- |
@@ -73,29 +71,6 @@ To start fresh, stop the lab with `docker compose down`, move `config/` to a
 private backup outside the checkout and create a new folder with
 `mkdir -m 700 config`. Use a separate instance without the mounted integration
 for Marketplace installation tests.
-
-### Move an existing Docker lab
-
-After pulling the update, let Home Assistant finish starting if it is running.
-Run these commands once on each computer that used the previous Compose file.
-Keep your existing `.env`.
-
-```sh
-# Stop Home Assistant and copy the old volume, including hidden files.
-./scripts/migrate-config.sh
-
-# Optional on Linux with standard Docker. Skip with rootless Docker or Docker Desktop.
-echo "HA_USER=$(id -u):$(id -g)" >> .env
-
-# Start with the copied data.
-docker compose up -d
-```
-
-The script reads `ha-hello-world_ha_config` and refuses to overwrite `config/`.
-If you used a different project name, find the volume with `docker volume ls`
-and pass its name to the script as the first argument. If you already started
-a fresh lab, stop it and move its `config/` to a private backup first.
-Check your account and switch state before retiring the original volume.
 
 ## Install manually in an existing test instance
 
