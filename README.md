@@ -17,14 +17,21 @@ in the repository root. Each developer gets a separate Home Assistant 2026.12.3
 instance with its own account and data.
 
 ```sh
-# Create a private folder for Home Assistant and copy the local defaults.
+# Create a private folder for Home Assistant and copy the settings template.
 mkdir -m 700 config
 cp .env.example .env
+```
 
-# Optional on Linux with standard Docker. Make new files editable by your user.
-# Skip this line with rootless Docker or Docker Desktop.
-echo "HA_USER=$(id -u):$(id -g)" >> .env
+Review `.env` before starting. Compose requires nonempty values for `HA_PORT`,
+`TZ` and `HA_USER`. If you already have a local `.env`, keep it and add any
+missing settings from `.env.example`.
 
+On Linux with standard Docker, run `id -u` to find your user ID and `id -g`
+to find your group ID. Set `HA_USER` to those numbers separated by a colon,
+for example `1000:1000`. With rootless Docker, use `0:0` to write files as
+the user running Docker.
+
+```sh
 # Validate the settings, then download and start Home Assistant.
 docker compose config --quiet
 docker compose up -d
@@ -32,7 +39,7 @@ docker compose up -d
 
 Open [Home Assistant](http://127.0.0.1:8123) once startup finishes. If the port
 is busy, set `HA_PORT=8124` in `.env`, run `docker compose up -d` again and use
-port 8124 in the URL. The default time zone is `America/New_York`.
+port 8124 in the URL. Set `TZ` to your local time zone.
 
 1. Create a local test account in the browser. Keep passwords out of `.env`.
 2. Go to **Settings → Devices & services → Add integration**, select
