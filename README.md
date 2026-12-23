@@ -10,7 +10,55 @@ services are needed.
 | On | Hello World |
 | Off | Goodbye World |
 
-## Try it locally
+## Start with Docker Compose
+
+Install Docker with Compose v2 or newer. From a fresh clone, run these commands
+in the repository root. Each developer gets a separate Home Assistant 2026.12.3
+instance with its own account and data.
+
+```sh
+# Optional. Copy the defaults to change HA_PORT or TZ on this computer.
+cp .env.example .env
+
+# Validate the settings, then download and start Home Assistant.
+docker compose config --quiet
+docker compose up -d
+```
+
+Open [Home Assistant](http://127.0.0.1:8123) once startup finishes. If the port
+is busy, set `HA_PORT=8124` in `.env`, run `docker compose up -d` again and use
+port 8124 in the URL. The default time zone is `America/New_York`.
+
+1. Create a local test account in the browser. Keep passwords out of `.env`.
+2. Go to **Settings → Devices & services → Add integration**, select
+   **Hello World** and confirm. Compose already mounts the integration.
+3. Under **Entities**, toggle `switch.hello_world` and check that
+   `sensor.hello_world` matches the table above.
+4. In `custom_components/hello_world/__init__.py`, change the on greeting in
+   `greeting()`. Restart the service below and check the sensor again. Undo
+   the edit and restart once more to restore the original text.
+
+```sh
+# Reload Python changes from your checkout.
+docker compose restart homeassistant
+
+# Inspect startup errors. If an edit broke setup, undo it and restart again.
+docker compose logs --tail 100 homeassistant
+
+# Stop the lab and keep your account, settings and switch state for next time.
+docker compose down
+```
+
+Run `docker compose up -d` to resume. The `ha_config` volume stores private
+Home Assistant data outside Git. The container can read the integration source
+but cannot write to it. Keep local settings, logs and backups private.
+
+**Reset only a disposable lab.** After checking the project with
+`docker compose ps -a`, `docker compose down --volumes` permanently deletes
+that project's Home Assistant data. For Marketplace installation tests, use
+a separate clean instance without the mounted integration.
+
+## Install manually in an existing test instance
 
 1. Copy `custom_components/hello_world` into your Home Assistant configuration
    directory under `custom_components/`. Restart Home Assistant Core.
